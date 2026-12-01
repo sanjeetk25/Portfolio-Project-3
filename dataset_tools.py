@@ -6,18 +6,10 @@ import matplotlib.pyplot as plt
 
 
 def load_sales(filename, segments):
-    """Read and check the prepared CSV.
-
-    Parameters:
-        filename: Name of the input CSV.
-        segments: Dictionary of menu keys and segment names.
-
-    Returns:
-        The data table and a message. If a check fails, the table is None.
-    """
+    """Read the CSV using the sector names. Return the data and a status message."""
     data = pd.read_csv(filename)
 
-    # Check the columns we use in the menu and calculations.
+    # Check for missing columns and values
     required_columns = ["year", "month"]
     for key in segments:
         segment = segments[key]
@@ -33,7 +25,7 @@ def load_sales(filename, segments):
     if len(data) == 0:
         return None, "The CSV has no monthly rows."
 
-    # Each year and month should appear once in the input.
+    # Check for duplicate months
     years = np.array(data["year"])
     months = np.array(data["month"])
     seen_months = {}
@@ -46,7 +38,7 @@ def load_sales(filename, segments):
             return None, f"The CSV repeats month {month_key}."
         seen_months[month_key] = True
 
-    # Customer counts must be positive because we divide by them.
+    # Check sales and customer counts
     for key in segments:
         segment = segments[key]
         for count in data[segment + "_customers"]:
@@ -60,39 +52,22 @@ def load_sales(filename, segments):
 
 
 def ask_choice(prompt, options):
-    """Ask for input until the user enters a valid choice.
-
-    Parameters:
-        prompt: Text to display before the user types.
-        options: List of choices or dictionary with choices as keys.
-
-    Returns:
-        The user's valid choice as a string.
-    """
+    """Show the prompt until the user picks a valid option. Return their choice."""
     choice = input(prompt).strip()
     while choice not in options:
-        print("\nInvalid choice. Enter one of the listed options.")
+        print("Invalid choice. Enter one of the listed options.")
         choice = input(prompt).strip()
     return choice
 
 
 def select_sales(data, year, segment):
-    """Collect the months, sales, and customer counts for a selection.
-
-    Parameters:
-        data: Table read from the monthly sales CSV.
-        year: Year selected by the user.
-        segment: Market segment selected by the user.
-
-    Returns:
-        A dictionary containing three lists in month order.
-    """
+    """Return the months, sales, and customer counts for the chosen year and segment."""
     years = np.array(data["year"])
     months = np.array(data["month"])
     sales = np.array(data[segment + "_gwh"])
     customers = np.array(data[segment + "_customers"])
 
-    # Use the month number as a dictionary key, like the menu numbers.
+    # Save sales and customer counts by month
     sales_by_month = {}
     customers_by_month = {}
     for index in range(len(years)):
@@ -112,20 +87,13 @@ def select_sales(data, year, segment):
 
 
 def summarize_sales(selected):
-    """Calculate statistics and sales per customer-month.
-
-    Parameters:
-        selected: Dictionary containing selected months, sales, and counts.
-
-    Returns:
-        A dictionary containing the calculated results.
-    """
+    """Use the selected data to calculate and return sales stats and sales per customer-month."""
     sales = np.array(selected["sales_gwh"])
     customers = np.array(selected["customers"])
     total_gwh = np.sum(sales)
     customer_months = np.sum(customers)
 
-    # Convert GWh to kWh and divide by the sum of monthly customer counts.
+    # Convert GWh to kWh before dividing
     intensity = total_gwh * 1000000 / customer_months
     return {
         "months": len(sales),
@@ -139,21 +107,12 @@ def summarize_sales(selected):
 
 
 def plot_sales(selected, year, segment):
-    """Show a line plot of sales and a scatter plot of sales per customer.
-
-    Parameters:
-        selected: Dictionary containing selected months, sales, and counts.
-        year: Year selected by the user.
-        segment: Market segment selected by the user.
-
-    Returns:
-        None. Displays both plots in one figure.
-    """
+    """Show both charts for the selected data, year, and segment. Return nothing."""
     months = selected["month"]
     sales = np.array(selected["sales_gwh"])
     customers = np.array(selected["customers"])
 
-    # Calculate a separate per-customer value for each month.
+    # Find the kWh per customer for each month
     monthly_intensity = sales * 1000000 / customers
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 4))
@@ -172,21 +131,11 @@ def plot_sales(selected, year, segment):
 
 
 def export_summary(filename, year, segment, summary):
-    """Save the current results in a one-row CSV.
-
-    Parameters:
-        filename: Name of the output CSV.
-        year: Year selected by the user.
-        segment: Market segment selected by the user.
-        summary: Dictionary of calculated results.
-
-    Returns:
-        None. Writes the result to the given file.
-    """
+    """Save the year, segment, and results to the given CSV file. Return nothing."""
     result = {"year": year, "segment": segment}
     for key in summary:
         result[key] = summary[key]
 
-    # Put the one result dictionary inside a list to make one table row.
+    # Save the results in one CSV row
     table = pd.DataFrame([result])
     table.to_csv(filename, index=False)

@@ -1,3 +1,5 @@
 {
-    "liveshare.alwaysFollowHost": true
+    "liveshare.alwaysFollowHost": true,
+    "python-envs.defaultEnvManager": "ms-python.python:conda",
+    "python-envs.defaultPackageManager": "ms-python.python:conda"
 }

@@ -1,5 +1,4 @@
-# Portfolio-Project-3
-# Alberta Electricity Monthly Sales Analysis
+# Alberta Electricity Sales Data Analysis Program
 
 This Python project analyzes Alberta electricity distribution sales and customer counts from 2012 to 2016. The dataset contains 60 months of data from the [Alberta Utilities Commission’s Monthly Sales History reports](https://www.auc.ab.ca/annual-electricity-data/).
 
@@ -34,6 +33,6 @@ The program also calculates **kWh per customer-month**. It converts the selected
 
 ## Project files
 
-- `Portfolio Project 3.ipynb` starts the program and contains the interactive menu.
+- `PP3 - AUC Electricity Sales Data Analysis.ipynb` starts the program and contains the interactive menu.
 - `electricity_tools.py` contains the functions for loading data, calculating results, plotting, and exporting.
 - `auc_monthly_sales.csv` contains the monthly sales and customer counts used by the notebook.
